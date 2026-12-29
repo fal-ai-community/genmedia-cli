@@ -1,9 +1,11 @@
 import { defineCommand } from "citty";
+import type { TargetOptions } from "../../lib/agent-targets";
 import { track } from "../../lib/analytics";
 import { isJsonOutput, output } from "../../lib/output";
 import { getIndex, installSkill } from "../../lib/skills-install";
 import { readInstalledManifest } from "../../lib/skills-registry";
 import { colors, symbols } from "../../lib/ui";
+import { buildTargetOptions, hasTargetFlags } from "./targets";
 
 export default defineCommand({
   meta: {
@@ -15,6 +17,29 @@ export default defineCommand({
       type: "positional",
       required: false,
       description: "Skill name (omit to update all installed skills)",
+    },
+    targets: {
+      type: "string",
+      description:
+        "Comma-separated list of agent targets (claude, cursor, agents-md). Default: the targets recorded at install time.",
+    },
+    claude: {
+      type: "boolean",
+      default: true,
+      description:
+        "Write to .claude/skills/ (or .agents/skills/). Use --no-claude to skip.",
+    },
+    cursor: {
+      type: "boolean",
+      default: true,
+      description:
+        "Write the Cursor rule (.cursor/rules/<name>.mdc). Use --no-cursor to skip.",
+    },
+    "agents-md": {
+      type: "boolean",
+      default: true,
+      description:
+        "Append a fenced block to AGENTS.md. Use --no-agents-md to skip.",
     },
   },
   async run({ args }) {
@@ -38,10 +63,22 @@ export default defineCommand({
     const index = await getIndex();
     const updated: Array<{ name: string; status: string }> = [];
 
+    const explicitTargets = hasTargetFlags(args as Record<string, unknown>);
+
     for (const name of targets) {
+      let targetOptions: TargetOptions | undefined;
+      if (explicitTargets) {
+        targetOptions = buildTargetOptions(args as Record<string, unknown>);
+      } else {
+        // Keep the targets recorded when the skill was installed.
+        const previous = manifest.skills.find((s) => s.name === name);
+        const kinds = previous?.targets?.map((t) => t.kind);
+        if (kinds && kinds.length > 0) targetOptions = { only: kinds };
+      }
       const result = await installSkill(cwd, name, {
         force: true,
         sharedIndex: index,
+        targetOptions,
       });
       updated.push({ name, status: result.status });
       track("skills_updated", { name, status: result.status });
