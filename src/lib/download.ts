@@ -260,6 +260,10 @@ export async function downloadMedia(opts: {
 
 export function parseDownloadFlag(argv: string[]): DownloadState {
   for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith("--download=")) {
+      const template = argv[i].slice("--download=".length);
+      return { mode: "on", template: template || null };
+    }
     if (argv[i] !== "--download") continue;
     const next = argv[i + 1];
     if (next === undefined || next.startsWith("--")) {

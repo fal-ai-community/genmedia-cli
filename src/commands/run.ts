@@ -14,8 +14,8 @@ import {
 import { formatApiError } from "../lib/error-format";
 import { buildGalleryFiles, recordRun } from "../lib/gallery";
 import { classifyModality, type Modality } from "../lib/modality";
+import { parseModelInput } from "../lib/model-input";
 import { error, isPrettyOutput, output } from "../lib/output";
-import { parseValue } from "../lib/parse-value";
 import {
   type CliLogEntry,
   collectUniqueLogs,
@@ -65,31 +65,7 @@ export default defineCommand({
 
     const argv = process.argv.slice(2);
     const download = parseDownloadFlag(argv);
-
-    // Extract arbitrary model input params from process.argv (citty can't enumerate them)
-    const input: Record<string, unknown> = {};
-    const skipFlags = new Set([
-      "--async",
-      "--json",
-      "--help",
-      "--logs",
-      "--download",
-    ]);
-    for (let i = 0; i < argv.length; i++) {
-      const a = argv[i];
-      if (a.startsWith("--") && !skipFlags.has(a)) {
-        const next = argv[i + 1];
-        if (next && !next.startsWith("--")) {
-          input[a.slice(2)] = parseValue(next);
-          i++;
-        } else {
-          input[a.slice(2)] = true;
-        }
-      } else if (a === "--download") {
-        const next = argv[i + 1];
-        if (next && !next.startsWith("--")) i++;
-      }
-    }
+    const input = parseModelInput(argv);
 
     // Decide whether the positional is an endpoint ID (contains "/") or a
     // prompt (smart routing kicks in). Endpoint IDs always look like
