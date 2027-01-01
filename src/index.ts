@@ -113,7 +113,8 @@ async function startCli(): Promise<void> {
               "Endpoint ID (must contain '/', e.g. 'fal-ai/flux/dev')",
             "<prompt>":
               "Smart routing: a prompt without '/' (e.g. 'a cat on the moon') is classified by modality and routed to a sensible default endpoint. Override with an explicit endpoint ID.",
-            "--<key>": "Input parameter (e.g. --prompt 'a cat' --num_images 2)",
+            "--<key>":
+              "Input parameter, as --key value or --key=value (e.g. --prompt 'a cat' --num_images=2)",
             "--async":
               "Submit to queue instead of waiting (returns request_id)",
             "--logs": "Stream logs in pretty terminal mode",

@@ -103,7 +103,7 @@ genmedia run fal-ai/flux/dev --prompt "a cat" --num_images 3 --download "./out/{
 genmedia run fal-ai/flux/dev --help    # introspect model inputs as CLI help
 ```
 
-Any model input parameter can be passed as a `--flag value` pair. Run `genmedia run <endpoint_id> --help` to see a model's accepted parameters rendered as CLI flags, or `genmedia schema <endpoint_id>` for the same info as structured JSON.
+Any model input parameter can be passed as `--flag value` or `--flag=value`. Run `genmedia run <endpoint_id> --help` to see a model's accepted parameters rendered as CLI flags, or `genmedia schema <endpoint_id>` for the same info as structured JSON.
 
 | Option | Description |
 |---|---|
